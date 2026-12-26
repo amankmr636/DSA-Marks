@@ -168,6 +168,7 @@ button.go[disabled]{opacity:.6;cursor:progress}
   background:rgba(4,6,15,.5);border:1px solid rgba(0,240,255,.14);color:var(--text);font-size:15px}
 .board .rk{font:800 18px/1 Orbitron,sans-serif;color:var(--cyan)}
 .board .sc{color:var(--muted);font-size:14px}
+.board li.nm{grid-template-columns:58px minmax(0,1.1fr) minmax(0,1.4fr) 104px}.board .sc b{color:var(--text);font-size:16px}.board .sc small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .board .bar{margin:0}.board .bar i{background:linear-gradient(90deg,var(--pur),var(--cyan))}
 .board .mv{text-align:right;font:700 17px/1 'JetBrains Mono',monospace}.board .mv small{font-size:12px;color:var(--muted)}
 .board li.g1{border-color:#ffd24a;background:rgba(255,210,74,.13)}.board li.g1 .rk{color:#ffd24a}
@@ -182,6 +183,7 @@ button.go[disabled]{opacity:.6;cursor:progress}
 @media screen and (max-width:640px){
   .board li{grid-template-columns:40px 62px minmax(0,1fr) 78px;gap:8px;padding:10px 12px}.board .rk{font-size:16px}.board .sc{font-size:12px}
   .board .mv small{display:none}.board li{grid-template-columns:40px 62px minmax(0,1fr) 58px}
+  .board li.nm{grid-template-columns:36px minmax(0,1fr) 50px}.board li.nm .bar{display:none}.board .sc b{font-size:14px}
   nav{padding:10px 12px}nav .links{flex-wrap:nowrap;gap:0;width:100%;justify-content:space-between}nav .links a{padding:7px 6px;font-size:13px}
   html{scroll-padding-top:96px}
   .yr th,.yr td{padding:9px 6px;font-size:13px}.yr td b{font-size:15px}
@@ -411,7 +413,7 @@ footer b{color:var(--text)}
 <section class="band" id="ranks">
   <div class="wrap info">
     <h2>Rank dashboard</h2>
-    <p class="lead" id="bLead">Marks and ranks only, no names. Open your marksheet and your own row lights up here.</p>
+    <p class="lead" id="bLead"></p>
     <div class="tabs" id="bTabs" role="group" aria-label="Choose a ranking"></div>
     <div class="seg" id="bSec" role="group" aria-label="Class or section"></div>
     <div class="bstats" id="bStats"></div>
@@ -458,7 +460,7 @@ footer b{color:var(--text)}
       college ERP, which is sometimes not the date you celebrate. If both look right, tell me in class and I will check the sheet.</p>
 
     <h3>Can my friend see my marks?</h3>
-    <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. The rank dashboard shows marks without names. The page never sends what you type anywhere.</p>
+    <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. Your classmates can see your name, rank and marks in the rank dashboard after they log in with their own details. The page never sends what you type anywhere.</p>
 
     <h3>I wrote a retest. Which mark is shown?</h3>
     <p>The retest mark. If it looks wrong, bring your booklet to me.</p>
@@ -672,22 +674,34 @@ function clearFail() { $('#err').hidden = true; }
 
 /* ---------- rank dashboard ---------- */
 const RANKS = [['CIE-1', 'CIE-1', 50], ['CIE-2', 'CIE-2', 50], ['CIE-3', 'CIE-3', 50], ['CIE', 'All CIEs', 150], ['ALL', 'CIEs + AAT + Assignment', 170]];
-let bKey = 'CIE', bSec = '', bAll = false, ME = null;
+let bKey = 'CIE', bSec = '', bAll = false, ME = null, NAMED = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function openNames(rec) {
+  NAMED = null;
+  try {
+    const key = await crypto.subtle.importKey('raw', b64(rec.bk), 'AES-GCM', false, ['decrypt']);
+    const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(DB.names.n) }, key, b64(DB.names.c));
+    NAMED = JSON.parse(new TextDecoder().decode(p));
+  } catch (e) { NAMED = null; }
+  if (ME === rec) drawBoard();
+}
 function drawBoard() {
   if (!DB || !DB.board) { $('#ranks').hidden = true; return; }
   const [, , max] = RANKS.find(r => r[0] === bKey);
   $('#bTabs').innerHTML = RANKS.map(r => `<button type="button" data-k="${r[0]}" aria-selected="${r[0] === bKey}" aria-pressed="${r[0] === bKey}">${r[1]}<span>out of ${r[2]}</span></button>`).join('');
   $('#bSec').innerHTML = [['', 'Whole class'], ['A', 'Section A'], ['B', 'Section B']].map(s => `<button type="button" data-s="${s[0]}" aria-pressed="${s[0] === bSec}">${s[1]}</button>`).join('');
-  const L = DB.board[bKey].filter(r => !bSec || r[1] === bSec);
+  $('#bLead').innerHTML = NAMED ? 'Student names, ranks and marks. Your own row is in green.'
+    : 'Student names appear here after you <a href="#top">open your marksheet</a>.';
+  const L = (NAMED || DB.board)[bKey].filter(r => !bSec || r[1] === bSec);
   let last = null, rk = 0;
-  const rows = L.map((r, i) => { if (r[0] !== last) { rk = i + 1; last = r[0]; } return { rk, v: r[0], s: r[1] }; });
+  const rows = L.map((r, i) => { if (r[0] !== last) { rk = i + 1; last = r[0]; } return { rk, v: r[0], s: r[1], n: r[2] }; });
   const avg = L.reduce((a, r) => a + r[0], 0) / L.length;
   $('#bStats').innerHTML = `<div><b>${num(L[0][0])}</b>Highest</div><div><b>${avg.toFixed(1)}</b>Average</div><div><b>${L.length}</b>Students ranked</div>`;
   const mine = ME && ME.ranks && ME.ranks[bKey];
-  const mi = mine ? rows.findIndex(r => r.v === mine.v && r.s === ME.sec) : -1;
+  const mi = mine ? rows.findIndex(r => r.v === mine.v && r.s === ME.sec && (!NAMED || r.n === ME.name)) : -1;
   const show = rows.map((r, i) => i).filter(i => bAll || i < 10 || i === mi);
   $('#board').innerHTML = show.map(i => { const r = rows[i], me = i === mi;
-    return `<li class="${r.rk <= 3 ? 'g' + r.rk : ''}${me ? ' me' : ''}"><span class="rk">${r.rk}</span><span class="sc">${me ? 'You' : 'Section ' + r.s}</span>` +
+    return `<li class="${NAMED ? 'nm ' : ''}${r.rk <= 3 ? 'g' + r.rk : ''}${me ? ' me' : ''}"><span class="rk">${r.rk}</span><span class="sc">${r.n ? '<b>' + esc(r.n) + '</b>' + (me ? ' (You)' : '') + '<small>Section ' + r.s + '</small>' : (me ? 'You' : 'Section ' + r.s)}</span>` +
       `<span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="mv">${num(r.v)}<small> /${max}</small></span></li>`; }).join('');
   $('#bMore').textContent = bAll ? 'Show top 10' : 'Show all ' + rows.length;
 }
@@ -909,7 +923,7 @@ function render(rec) {
   const at = rec.att || {}, r3 = row('two');
   r3.appendChild(attCard('CLASS ATTENDANCE', 'Theory classes', at.class, '#00f0ff'));
   r3.appendChild(attCard('LAB ATTENDANCE', 'Lab sessions', at.lab, '#7b2eff'));
-  ME = rec; drawBoard();
+  ME = rec; drawBoard(); openNames(rec);
   $('#yrBody').innerHTML = RANKS.map(([k, n, max]) => { const r = (rec.ranks || {})[k];
     return `<tr><td>${n}</td>` + (r ? `<td>${num(r.v)} <small>/ ${max}</small></td><td><b>${r.c}</b> <small>of ${r.cn}</small></td><td><b>${r.s}</b> <small>of ${r.sn}</small></td>`
       : '<td colspan="3">Absent, not ranked</td>') + '</tr>'; }).join('');
@@ -953,7 +967,7 @@ function render(rec) {
 
 $('#outBtn').onclick = () => {
   $('#result').hidden = true;
-  ME = null; drawBoard();
+  ME = null; NAMED = null; drawBoard();
   $('#id').value = ''; $('#dob').value = '';
   Stage.rest();
   scrollTo({ top: 0, behavior: 'smooth' });
