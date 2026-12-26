@@ -175,6 +175,26 @@ details.todo li{color:#ffe9b3}
 footer{padding:36px max(5vw,16px) 50px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:40px}
 footer b{color:var(--text)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* laptops and bigger: use the full width */
+@media screen and (min-width:980px){
+  .wrap{max-width:1400px}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5vw,88px);align-items:center}
+  .hero{padding-top:32px;padding-bottom:32px}
+  h1{font-size:clamp(38px,4.2vw,68px);margin:14px 0 18px}
+  .kicker{font-size:16px}
+  .sub{font-size:19px;max-width:34em}
+  .finder{max-width:none;width:100%;transform:none}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mk{padding:20px 18px}
+  .score{font-size:clamp(30px,3vw,44px)}
+  .qgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .info{padding:32px 36px}
+  #result,#how,#faq{padding-top:28px;padding-bottom:28px}
+  #faq .info{columns:2;column-gap:56px}
+  #faq .info h2{column-span:all}
+  #faq .info h3{break-after:avoid;margin-top:0}
+  #faq .info p{break-inside:avoid;margin:6px 0 24px}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Save as PDF: drop the 3D scene and the chrome, keep the marksheet on white */
@@ -212,9 +232,11 @@ footer b{color:var(--text)}
 <main id="top">
 <section class="band hero">
   <div class="wrap">
+    <div class="intro">
     <p class="kicker">Data Structures and Applications · III Semester · 2026 Scheme</p>
     <h1>Your DSA marks,<br>all in one place</h1>
-    <p class="sub">AAT, Assignment and the question-wise split of CIE-1, CIE-2 and CIE-3. Only you can open your own sheet.</p>
+    <p class="sub">AAT, Assignment and the question-wise split of CIE‑1, CIE‑2 and CIE‑3. Only you can open your own sheet.</p>
+    </div>
 
     <div class="finder">
       <div class="seg" role="group" aria-label="How to identify yourself">
@@ -240,7 +262,7 @@ footer b{color:var(--text)}
         <button class="go" type="submit" id="goBtn">Open my marksheet</button>
       </form>
 
-      <p class="hint" id="hint">Nothing you type leaves your phone — the sheet is unlocked right here in the browser.</p>
+      <p class="hint" id="hint">Nothing you type leaves your device — the sheet is unlocked right here in the browser.</p>
       <div class="chips">
         <span class="chip">Course <b>1BAI303</b></span>
         <span class="chip">Faculty <b>Prof. Aman Kumar</b></span>
