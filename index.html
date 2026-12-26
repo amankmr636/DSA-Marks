@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Marks Portal · 1BAI303</title>
+<meta name="claude:search" content="A dark neon marks portal for a college Data Structures course, where a student types a USN or application number plus date of birth and sees their own marksheet. Shows AAT, Assignment and CIE-1/2/3 scores as glowing cards, a dial for the CIE total, and the question-wise split with the counted and dropped questions marked. A three.js grid of bars rises behind the page to match the scores. Also called a student marks checker or result portal.">
+<meta name="description" content="Data Structures and Applications (1BAI303) — check your AAT, Assignment and CIE-1/2/3 question-wise marks.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a student checking marks on a phone between classes — fast, private, no surprises
+   IDEA: the marks themselves are the 3D scene; bars rise out of a neon grid when you log in
+   COLOUR and TYPE: same night palette as the CIE-3 Seat Checker so both sites feel like one set
+   LAYOUT: login first, then marksheet cards, then question-wise split, then how it is computed */
+:root{
+  color-scheme:dark;
+  --bg:#04060f; --card:rgba(16,22,44,.62); --border:rgba(0,240,255,.22);
+  --cyan:#00f0ff; --mag:#ff2ecc; --pur:#7b2eff; --green:#39ffb0; --amber:#ffc93c; --red:#ff4d6d;
+  --text:#e8ecf8; --muted:#9aa3c2;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(123,46,255,.20),transparent 60%),
+             linear-gradient(180deg,rgba(4,6,15,.12),rgba(4,6,15,.72) 68%,#04060f)}
+main,header,footer,nav{position:relative;z-index:2}
+a{color:var(--cyan)}
+h2,h3{text-wrap:balance}
+
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:12px max(4vw,16px);background:rgba(4,6,15,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.brand{font:800 15px/1 Orbitron,sans-serif;letter-spacing:.04em;color:var(--text);text-decoration:none}
+.brand b{color:var(--cyan)}
+nav .links{display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px}
+nav .links a:hover,nav .links a:focus-visible{color:var(--text);background:rgba(0,240,255,.1);outline:none}
+
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{width:100%;max-width:1180px;margin:0 auto}
+.hero{min-height:calc(100vh - 60px);display:grid;align-content:center;gap:26px}
+.kicker{color:var(--cyan);font-weight:600;font-size:15px;margin:0}
+h1{font:800 clamp(32px,6vw,62px)/1.04 Orbitron,sans-serif;margin:6px 0 10px;text-wrap:balance;
+  background:linear-gradient(92deg,#fff 10%,var(--cyan) 55%,var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(0,240,255,.25))}
+.sub{color:var(--muted);max-width:640px;margin:0;font-size:17px}
+
+/* ---------- login ---------- */
+.finder{max-width:720px;padding:clamp(18px,3vw,28px);border-radius:22px;background:var(--card);border:1px solid var(--border);
+  backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,46,204,.08),0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  transform:perspective(900px) rotateX(2deg)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(4,6,15,.6);border:1px solid var(--border);margin-bottom:16px}
+.seg button{min-height:40px;padding:0 16px;border-radius:9px;font:600 14px Inter,sans-serif;background:transparent;color:var(--muted);box-shadow:none;border:0;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--cyan),var(--green));color:#04060f}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-weight:600;margin-bottom:8px;font-size:15px}
+.field small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+input{width:100%;font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text);
+  background:rgba(4,6,15,.7);border:1px solid var(--border);border-radius:14px;padding:16px 18px;min-height:56px}
+input::placeholder{color:#4d5678;letter-spacing:.04em}
+input:focus{outline:2px solid var(--cyan);outline-offset:2px}
+button.go{width:100%;font:700 16px/1 Inter,sans-serif;min-height:56px;padding:0 26px;border:0;border-radius:14px;cursor:pointer;
+  color:#04060f;background:linear-gradient(135deg,var(--cyan),var(--green));box-shadow:0 0 24px rgba(0,240,255,.35)}
+button.go:hover{filter:brightness(1.08)}
+button.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button.go[disabled]{opacity:.6;cursor:progress}
+.hint{color:var(--muted);font-size:14px;margin:12px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font-size:13px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:6px 12px;background:rgba(4,6,15,.5)}
+.chip b{color:var(--text)}
+.err{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,77,109,.55);background:rgba(255,77,109,.1);color:#ffd6dd;font-size:15px}
+.err b{display:block;margin-bottom:2px}
+
+/* ---------- result ---------- */
+#result[hidden]{display:none}
+.who{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.avatar{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font:800 20px Orbitron,sans-serif;color:#04060f;
+  background:linear-gradient(135deg,var(--cyan),var(--mag));box-shadow:0 0 30px rgba(255,46,204,.35)}
+.who h2{font:700 clamp(22px,3.4vw,32px)/1.1 Orbitron,sans-serif;margin:0}
+.who p{margin:3px 0 0;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:14px}
+.who .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;
+  background:rgba(4,6,15,.6);color:var(--muted);border:1px solid var(--border)}
+.ghost:hover{color:var(--text);border-color:var(--cyan)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.mk{border-radius:20px;background:var(--card);border:1px solid var(--border);padding:20px;backdrop-filter:blur(12px);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.mk:hover{transform:perspective(800px) translateY(-5px) rotateX(3deg);box-shadow:0 18px 50px rgba(0,240,255,.15);border-color:rgba(0,240,255,.45)}
+.mk h3{margin:0 0 2px;font:700 15px/1.2 Orbitron,sans-serif;color:var(--cyan);letter-spacing:.03em}
+.mk .of{color:var(--muted);font-size:13px;margin:0 0 14px}
+.score{font:800 clamp(34px,5vw,46px)/1 Orbitron,sans-serif;display:flex;align-items:baseline;gap:6px}
+.score small{font:600 16px Inter,sans-serif;color:var(--muted)}
+.bar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.mk .note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.mk.pending .score{color:var(--muted);font-size:26px}
+.mk.absent{border-color:rgba(255,77,109,.45)}
+.mk.absent .score{color:var(--red);font-size:26px}
+.tier{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px}
+
+/* overall hero card */
+.overall{border-radius:22px;background:var(--card);border:1px solid rgba(255,46,204,.35);padding:clamp(18px,3vw,26px);
+  backdrop-filter:blur(12px);display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.dial{position:relative;flex:none;width:150px;height:150px}
+.dial svg{transform:rotate(-90deg);width:100%;height:100%}
+.dial circle{fill:none;stroke-width:12;stroke-linecap:round}
+.dial .trk{stroke:rgba(255,255,255,.08)}
+.dial .val{stroke:url(#dg);stroke-dasharray:1 999;transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)}
+.dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .mid b{display:block;font:800 30px/1 Orbitron,sans-serif}
+.dial .mid span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.overall .txt{flex:1 1 260px}
+.overall h2{margin:0 0 6px;font:700 clamp(19px,2.6vw,24px)/1.2 Orbitron,sans-serif}
+.overall p{margin:0;color:var(--muted);font-size:14px}
+
+/* question-wise */
+.qw{margin-top:26px;border-radius:22px;background:var(--card);border:1px solid var(--border);backdrop-filter:blur(12px);padding:clamp(16px,2.6vw,24px)}
+.qw h2{margin:0 0 4px;font:700 clamp(18px,2.4vw,23px)/1.2 Orbitron,sans-serif;color:var(--cyan)}
+.qw .lead{margin:0 0 16px;font-size:14px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{min-height:44px;padding:6px 16px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;
+  background:rgba(4,6,15,.6);color:var(--muted);border:1px solid var(--border)}
+.tabs button span{display:block;font-size:12px;font-weight:600;opacity:.85}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--cyan),var(--green));color:#04060f;border-color:transparent}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:10px}
+.q{border-radius:14px;border:1px solid rgba(139,147,176,.3);background:rgba(4,6,15,.5);padding:12px;text-align:center;position:relative;
+  transition:transform .3s,border-color .3s,box-shadow .3s}
+.q:hover{transform:translateY(-3px)}
+.q b{display:block;font:700 12px/1 Orbitron,sans-serif;color:var(--muted);letter-spacing:.08em}
+.q i{display:block;font:800 26px/1.2 'JetBrains Mono',monospace;font-style:normal;margin-top:8px;color:var(--text)}
+.q s{display:block;text-decoration:none;font-size:11px;color:#5b6486;margin-top:4px}
+.q.counted{border-color:var(--green);background:rgba(57,255,176,.09);box-shadow:0 0 20px rgba(57,255,176,.14)}
+.q.counted i{color:var(--green)}
+.q.dropped{opacity:.5}
+.q.dropped i{color:var(--muted);text-decoration:line-through}
+.q.blank i{color:#4d5678}
+.q .pill{position:absolute;top:-8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;background:var(--green);color:#04060f}
+.q.dropped .pill{background:rgba(139,147,176,.5);color:#04060f}
+.qsum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,240,255,.14)}
+.qsum .eq{font:600 14px/1.5 'JetBrains Mono',monospace;color:var(--muted);flex:1 1 300px}
+.qsum .eq b{color:var(--green)}
+.qsum .tot{font:800 22px/1 Orbitron,sans-serif;color:var(--text)}
+.qsum .tot small{font:600 14px Inter,sans-serif;color:var(--muted)}
+.qnote{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,201,60,.08);border:1px solid rgba(255,201,60,.4);
+  font-size:14px;color:#ffe9b3}
+.qnote b{color:var(--amber)}
+
+.remark{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(123,46,255,.1);border:1px solid rgba(123,46,255,.45);font-size:14px}
+.remark b{display:block;color:#c9a9ff;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+
+/* info sections */
+.info{border-radius:20px;background:var(--card);border:1px solid var(--border);padding:clamp(18px,3vw,28px);backdrop-filter:blur(12px)}
+.info h2{margin:0 0 14px;font:700 clamp(20px,3vw,28px)/1.2 Orbitron,sans-serif}
+.info h3{margin:22px 0 6px;font:700 16px Inter,sans-serif;color:var(--cyan)}
+.info p,.info li{color:var(--muted);font-size:15px}
+.info li{margin-bottom:6px}
+.formula{font:600 15px/1.7 'JetBrains Mono',monospace;color:var(--text);background:rgba(4,6,15,.6);border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;overflow-x:auto}
+details.todo{margin-top:24px;border-radius:16px;border:1px solid rgba(255,201,60,.45);background:rgba(255,201,60,.07)}
+details.todo summary{cursor:pointer;padding:14px 18px;font:700 15px Inter,sans-serif;color:var(--amber);list-style:none}
+details.todo summary::-webkit-details-marker{display:none}
+details.todo summary::before{content:"▸ ";transition:transform .2s}
+details.todo[open] summary::before{content:"▾ "}
+details.todo .body{padding:0 18px 18px}
+details.todo li{color:#ffe9b3}
+.ask{color:var(--amber);font-weight:600}
+
+footer{padding:36px max(5vw,16px) 50px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:40px}
+footer b{color:var(--text)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Save as PDF: drop the 3D scene and the chrome, keep the marksheet on white */
+@media print{
+  :root{--text:#111826;--muted:#5b6486;--card:#fff;--border:#c8d0e4}
+  #stage,.veil,nav,footer,.hero,#how,#faq,.who .sp,details.todo{display:none!important}
+  body{background:#fff;color:#111826}
+  .band{padding:0}
+  .mk,.overall,.qw,.info{background:#fff;border:1px solid #c8d0e4;box-shadow:none;backdrop-filter:none;break-inside:avoid}
+  .mk:hover,.q:hover{transform:none}
+  h1,.who h2,.mk h3,.qw h2{color:#111826!important;background:none;-webkit-text-fill-color:#111826;filter:none}
+  .avatar{background:#111826;color:#fff}
+  .q{background:#fff;border-color:#c8d0e4}
+  .q.counted{background:#eafaf2;border-color:#0a7a52}
+  .q.counted i{color:#0a7a52}
+  .bar{background:#e6eaf4}
+  .qsum .tot,.q i{color:#111826}
+  #result[hidden]{display:block!important}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<nav>
+  <a class="brand" href="#top">DSA <b>MARKS</b> · 1BAI303</a>
+  <div class="links">
+    <a href="#top">Check marks</a>
+    <a href="#how">How it adds up</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <p class="kicker">Data Structures and Applications · III Semester · 2026 Scheme</p>
+    <h1>Your DSA marks,<br>all in one place</h1>
+    <p class="sub">AAT, Assignment and the question-wise split of CIE-1, CIE-2 and CIE-3. Only you can open your own sheet.</p>
+
+    <div class="finder">
+      <div class="seg" role="group" aria-label="How to identify yourself">
+        <button type="button" id="mUsn" aria-pressed="true">I have a USN</button>
+        <button type="button" id="mApp" aria-pressed="false">No USN yet</button>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <label class="field">
+          <span id="idLabel">Your USN
+            <small id="idHelp">Like 1DS25AI001 — the one printed on your ID card.</small>
+          </span>
+          <input id="id" name="id" inputmode="text" spellcheck="false" placeholder="1DS25AI0__" aria-describedby="idHelp" required>
+        </label>
+
+        <label class="field">
+          <span>Date of birth
+            <small>Day, month, year — as recorded in the college ERP. Example: 14-03-2007</small>
+          </span>
+          <input id="dob" name="dob" inputmode="numeric" placeholder="DD-MM-YYYY" maxlength="10" required>
+        </label>
+
+        <button class="go" type="submit" id="goBtn">Open my marksheet</button>
+      </form>
+
+      <p class="hint" id="hint">Nothing you type leaves your phone — the sheet is unlocked right here in the browser.</p>
+      <div class="chips">
+        <span class="chip">Course <b>1BAI303</b></span>
+        <span class="chip">Faculty <b>Prof. Aman Kumar</b></span>
+        <span class="chip" id="upd">Updated <b>—</b></span>
+      </div>
+      <div id="err" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="result" hidden>
+  <div class="wrap">
+    <div class="who">
+      <div class="avatar" id="av">—</div>
+      <div>
+        <h2 id="nm">—</h2>
+        <p id="meta">—</p>
+      </div>
+      <div class="sp">
+        <button class="ghost" type="button" id="printBtn">Save as PDF</button>
+        <button class="ghost" type="button" id="outBtn">Close</button>
+      </div>
+    </div>
+
+    <div class="overall">
+      <div class="dial">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00f0ff"/><stop offset="60%" stop-color="#39ffb0"/><stop offset="100%" stop-color="#ff2ecc"/>
+          </linearGradient></defs>
+          <circle class="trk" cx="60" cy="60" r="52"/>
+          <circle class="val" id="dialVal" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="mid"><b id="dialPct">—</b><span>of 150</span></div>
+      </div>
+      <div class="txt">
+        <h2 id="ovTitle">CIE total</h2>
+        <p id="ovNote">—</p>
+      </div>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="qw">
+      <h2>Question-wise split</h2>
+      <p class="lead">Q1 and Q2 are compulsory. From each of Q3/Q4, Q5/Q6 and Q7/Q8 only the higher mark is counted.</p>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="qpanel"></div>
+    </div>
+
+    <div id="remarkBox"></div>
+
+    <div class="qnote" style="margin-top:22px">
+      <b>Think a mark is wrong?</b> Bring your answer booklet to me in person — in the staff room or right after class.
+      Messages about marks are not taken over WhatsApp.
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap info">
+    <h2>How your marks add up</h2>
+
+    <h3>The five components</h3>
+    <ul>
+      <li><b>AAT</b> — Alternative Assessment Tool, out of 10.</li>
+      <li><b>Assignment</b> — out of 10.</li>
+      <li><b>CIE-1, CIE-2, CIE-3</b> — each out of 50, question-wise as shown above.</li>
+    </ul>
+
+    <h3>Inside one CIE (out of 50)</h3>
+    <div class="formula">Total = Q1 + Q2 + max(Q3, Q4) + max(Q5, Q6) + max(Q7, Q8)</div>
+    <p style="margin-top:10px">A blank question means it was not attempted. If you answered both questions in a pair,
+      only the better one is counted — the other is shown struck through.</p>
+
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap info">
+    <h2>Questions</h2>
+    <h3>I do not have a USN yet</h3>
+    <p>Use the <b>No USN yet</b> tab and type your application number instead — the long number on your admission
+      slip, like 26UGDS0650.</p>
+
+    <h3>It says no record found</h3>
+    <p>Check the USN letter by letter, then the date of birth. The portal uses the date of birth as recorded in the
+      college ERP, which is sometimes not the date you celebrate. If both look right, tell me in class and I will check the sheet.</p>
+
+    <h3>Can my friend see my marks?</h3>
+    <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. The page never sends what you type anywhere.</p>
+
+    <h3>I wrote a retest. Which mark is shown?</h3>
+    <p>The retest mark. If it looks wrong, bring your booklet to me.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><b>Dayananda Sagar College of Engineering</b> · Department of Artificial Intelligence &amp; Machine Learning</p>
+  <p>1BAI303 Data Structures and Applications · Prof. Aman Kumar · <span id="foot">—</span></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================================================================
+   CONFIG — the only block you normally need to touch.
+   ============================================================================ */
+const CONFIG = {
+  dataUrl: 'marks.json',
+
+  // The dial: CIE-1 + CIE-2 + CIE-3, out of 150.
+  formula(c) {
+    const keys = ['CIE-1', 'CIE-2', 'CIE-3'];
+    const has = keys.filter(k => c.cie[k] && typeof c.cie[k].total === 'number');
+    const ab  = keys.filter(k => c.cie[k] && c.cie[k].status === 'absent');
+    const sum = has.reduce((t, k) => t + c.cie[k].total, 0);
+    return {
+      value: +sum.toFixed(2), max: 150, label: 'CIE total',
+      explain: 'CIE-1, CIE-2 and CIE-3 added together, out of 150.' + (ab.length ? ' Absent: ' + ab.join(', ') + '.' : '')
+    };
+  },
+
+  tiers: [
+    { at: 0.85, name: 'Excellent', colour: '#39ffb0' },
+    { at: 0.70, name: 'Good',      colour: '#00f0ff' },
+    { at: 0.50, name: 'Fair',      colour: '#ffc93c' },
+    { at: 0.00, name: 'Needs work',colour: '#ff4d6d' }
+  ]
+};
+
+/* ============================================================================
+   3D STAGE — a neon grid of bars. Idles as a skyline, then rises to your marks.
+   ============================================================================ */
+const Stage = (() => {
+  const cv = document.getElementById('stage');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rn, sc, cam, bars = [], hero = [], t = 0, raf = 0, ready = false;
+
+  function init() {
+    if (!window.THREE || ready) return;
+    ready = true;
+    rn = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    rn.setPixelRatio(Math.min(devicePixelRatio, 2));
+    sc = new THREE.Scene();
+    sc.fog = new THREE.FogExp2(0x04060f, 0.045);
+    cam = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
+    cam.position.set(0, 7, 20);
+
+    sc.add(new THREE.AmbientLight(0x3a4a7a, 1.1));
+    const key = new THREE.PointLight(0x00f0ff, 1.5, 70); key.position.set(-12, 16, 12); sc.add(key);
+    const rim = new THREE.PointLight(0xff2ecc, 1.2, 70); rim.position.set(14, 10, -8);  sc.add(rim);
+
+    const grid = new THREE.GridHelper(90, 42, 0x00f0ff, 0x16204a);
+    grid.material.transparent = true; grid.material.opacity = 0.30; grid.position.y = -0.02;
+    sc.add(grid);
+
+    // ambient skyline
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const palette = [0x00f0ff, 0x7b2eff, 0xff2ecc, 0x39ffb0];
+    for (let i = 0; i < 90; i++) {
+      const col = palette[i % palette.length];
+      const m = new THREE.MeshStandardMaterial({
+        color: col, emissive: col, emissiveIntensity: 0.42,
+        transparent: true, opacity: 0.5, roughness: 0.35, metalness: 0.6
+      });
+      const b = new THREE.Mesh(geo, m);
+      const ring = 9 + Math.random() * 26, a = Math.random() * Math.PI * 2;
+      b.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring - 6);
+      b.scale.set(0.5 + Math.random() * 0.7, 1 + Math.random() * 7, 0.5 + Math.random() * 0.7);
+      b.userData = { base: b.scale.y, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8 };
+      sc.add(b); bars.push(b);
+    }
+
+    // five front bars = the student's components
+    const labels = ['AAT', 'ASG', 'CIE1', 'CIE2', 'CIE3'];
+    const cols   = [0x39ffb0, 0x00f0ff, 0x7b2eff, 0xff2ecc, 0xffc93c];
+    for (let i = 0; i < 5; i++) {
+      const m = new THREE.MeshStandardMaterial({
+        color: cols[i], emissive: cols[i], emissiveIntensity: 0.75,
+        transparent: true, opacity: 0.88, roughness: 0.2, metalness: 0.7
+      });
+      const b = new THREE.Mesh(geo, m);
+      b.position.set((i - 2) * 2.6, 0, 4.5);
+      b.scale.set(1.5, 0.12, 1.5);
+      b.userData = { target: 0.12, name: labels[i] };
+      sc.add(b); hero.push(b);
+    }
+
+    size(); addEventListener('resize', size, { passive: true });
+    if (!reduced) loop(); else draw();
+  }
+
+  function size() {
+    if (!rn) return;
+    const w = innerWidth, h = innerHeight;
+    rn.setSize(w, h, false);
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+    draw();
+  }
+
+  function draw() {
+    hero.forEach(b => {
+      b.scale.y += (b.userData.target - b.scale.y) * 0.07;
+      b.position.y = b.scale.y / 2;
+    });
+    rn.render(sc, cam);
+  }
+
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    t += 0.006;
+    bars.forEach(b => {
+      const u = b.userData;
+      b.scale.y = u.base * (1 + Math.sin(t * u.sp + u.ph) * 0.12);
+      b.position.y = b.scale.y / 2;
+    });
+    cam.position.x = Math.sin(t * 0.26) * 5.5;
+    cam.position.z = 20 + Math.cos(t * 0.2) * 2.2;
+    cam.lookAt(0, 4, 0);
+    draw();
+  }
+
+  // fractions: array of 5 values 0..1 in AAT, ASG, CIE1, CIE2, CIE3 order
+  function show(fractions) {
+    if (!hero.length) return;
+    hero.forEach((b, i) => { b.userData.target = 0.3 + (fractions[i] || 0) * 11; });
+    if (reduced) {
+      hero.forEach(b => { b.scale.y = b.userData.target; b.position.y = b.scale.y / 2; });
+      draw();
+    }
+  }
+  function rest() { hero.forEach(b => { b.userData.target = 0.12; }); if (reduced) draw(); }
+
+  return { init, show, rest };
+})();
+addEventListener('load', Stage.init);
+
+/* ============================================================================
+   CRYPTO — each student's record is sealed with their own USN + date of birth,
+   so publishing marks.json on GitHub Pages does not publish anybody's marks.
+   Matches build_marks.py exactly.
+   ============================================================================ */
+const enc = new TextEncoder();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+function normId(s) { return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function normDob(s) {
+  const d = (s || '').replace(/\D/g, '');
+  return d.length === 8 ? d : '';
+}
+
+async function sha256hex(str) {
+  const h = await crypto.subtle.digest('SHA-256', enc.encode(str));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function unseal(entry, id, dob, code, meta) {
+  // marks.json never carries the class code — it is typed in, or left empty when unused.
+  const pw = `${id}|${dob}|${code || ''}`;
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64(entry.s), iterations: meta.iterations, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(entry.n) }, key, b64(entry.c));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ============================================================================
+   APP
+   ============================================================================ */
+const $ = s => document.querySelector(s);
+let DB = null, MODE = 'usn';
+
+const num = v => (typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(1)) : v);
+const tierFor = f => CONFIG.tiers.find(t => f >= t.at) || CONFIG.tiers[CONFIG.tiers.length - 1];
+
+async function load() {
+  try {
+    const r = await fetch(CONFIG.dataUrl, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    DB = await r.json();
+    const d = DB.generated ? new Date(DB.generated) : null;
+    const stamp = d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+    $('#upd').innerHTML = 'Updated <b>' + stamp + '</b>';
+    $('#foot').textContent = 'Marks as on ' + stamp;
+  } catch (e) {
+    fail('Marks are not loaded yet', 'The marks file could not be read. Try again in a little while.');
+  }
+}
+load();
+
+function fail(title, body) {
+  const e = $('#err');
+  e.className = 'err';
+  e.innerHTML = '<b>' + title + '</b>' + body;
+  e.hidden = false;
+}
+function clearFail() { $('#err').hidden = true; }
+
+/* identity mode */
+function setMode(m) {
+  MODE = m;
+  $('#mUsn').setAttribute('aria-pressed', m === 'usn');
+  $('#mApp').setAttribute('aria-pressed', m === 'app');
+  $('#idLabel').firstChild.textContent = m === 'usn' ? 'Your USN' : 'Your application number';
+  $('#idHelp').textContent = m === 'usn'
+    ? 'Like 1DS25AI001 — the one printed on your ID card.'
+    : 'The number on your admission slip, like 26UGDS0650.';
+  $('#id').placeholder = m === 'usn' ? '1DS25AI0__' : '26UGDS____';
+  $('#id').value = '';
+  $('#id').focus();
+  clearFail();
+}
+$('#mUsn').onclick = () => setMode('usn');
+$('#mApp').onclick = () => setMode('app');
+
+/* date of birth: auto-dashes while typing */
+$('#dob').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 8);
+  e.target.value = d.replace(/^(\d{2})(\d)/, '$1-$2').replace(/^(\d{2})-(\d{2})(\d)/, '$1-$2-$3');
+});
+
+let busy = false;
+async function attempt() {
+  if (busy) return;
+  clearFail();
+  const id = normId($('#id').value), dob = normDob($('#dob').value);
+  const code = '';
+  if (!id)  return fail('Type your number first', MODE === 'usn' ? 'Your USN, like 1DS25AI001.' : 'Your application number.');
+  if (!dob) return fail('Check the date of birth', 'Type it as DD-MM-YYYY, for example 14-03-2007.');
+  if (!DB)  return fail('Still loading', 'The marks file has not finished loading. Try once more.');
+  if (DB.needsCode && !code) return fail('Class code needed', 'Type the code given out in class.');
+
+  const btn = $('#goBtn');
+  busy = true; btn.disabled = true; btn.textContent = 'Unlocking…';
+  try {
+    let rec = null;
+    if (DB.mode === 'plain') {
+      rec = (DB.records || {})[id] || null;
+      if (rec && normDob(rec.dob) !== dob) rec = null;
+    } else {
+      const k = (await sha256hex(id + '|' + DB.fileSalt)).slice(0, 16);
+      const entry = (DB.records || {})[k];
+      if (entry) { try { rec = await unseal(entry, id, dob, code, DB); } catch (e) { rec = null; } }
+    }
+    if (!rec) {
+      fail('No marksheet opened',
+        'Either that number is not on my DSA list, or the date of birth does not match the one in the ERP. ' +
+        'Check both, and see the FAQ below if it still does not open.');
+    } else {
+      render(rec);
+    }
+  } catch (e) {
+    fail('Something went wrong', 'The page could not unlock the sheet in this browser. Try Chrome, or tell me in class.');
+  } finally {
+    busy = false; btn.disabled = false; btn.textContent = 'Open my marksheet';
+  }
+}
+
+// Both paths are wired on purpose: some embedded viewers block form submission
+// outright, so the button's own click has to work on its own.
+$('#form').addEventListener('submit', ev => { ev.preventDefault(); attempt(); });
+$('#goBtn').addEventListener('click', ev => { ev.preventDefault(); attempt(); });
+['#id', '#dob'].forEach(sel => $(sel).addEventListener('keydown', ev => {
+  if (ev.key === 'Enter') { ev.preventDefault(); attempt(); }
+}));
+
+/* ---------- render ---------- */
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+function componentCard(title, of, val, max, colour, state, note) {
+  const card = document.createElement('div');
+  card.className = 'mk' + (state ? ' ' + state : '');
+  const frac = (typeof val === 'number' && max) ? Math.min(1, val / max) : 0;
+  const body = state === 'pending' ? 'Not put up yet'
+            : state === 'absent'  ? 'Absent'
+            : `${num(val)}<small>/ ${max}</small>`;
+  card.innerHTML =
+    `<h3>${title}</h3><p class="of">${of}</p>` +
+    `<div class="score">${body}</div>` +
+    (state ? '' : `<div class="bar"><i style="background:linear-gradient(90deg,${colour},#fff3)"></i></div>`) +
+    (note ? `<p class="note">${note}</p>` : '');
+  if (!state) {
+    const t = tierFor(frac);
+    const pill = document.createElement('span');
+    pill.className = 'tier';
+    pill.style.cssText = `background:${t.colour}22;color:${t.colour};border:1px solid ${t.colour}66`;
+    pill.textContent = t.name;
+    card.appendChild(pill);
+    requestAnimationFrame(() => { card.querySelector('.bar i').style.width = (frac * 100) + '%'; });
+  }
+  return card;
+}
+
+function qPanel(cie, key) {
+  const wrap = document.createElement('div');
+  if (!cie || cie.status === 'pending') {
+    wrap.innerHTML = `<p class="lead">${key} marks have not been put up yet.</p>`;
+    return wrap;
+  }
+  if (cie.status === 'absent') {
+    wrap.innerHTML = `<p class="lead">You were marked absent for ${key}.</p>`;
+    return wrap;
+  }
+  const g = document.createElement('div');
+  g.className = 'qgrid';
+  const pairs = { 2: 3, 3: 2, 4: 5, 5: 4, 6: 7, 7: 6 };
+  (cie.q || []).forEach((v, i) => {
+    const counted = (cie.picks || []).includes(i);
+    const hasPair = i in pairs;
+    const pairVal = hasPair ? cie.q[pairs[i]] : null;
+    let cls = 'q';
+    if (v === null || v === undefined) cls += ' blank';
+    else if (counted) cls += ' counted';
+    else if (hasPair && pairVal !== null && pairVal !== undefined) cls += ' dropped';
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerHTML =
+      `<b>Q${i + 1}</b><i>${v === null || v === undefined ? '–' : num(v)}</i>` +
+      `<s>${i < 2 ? 'compulsory' : 'or Q' + (pairs[i] + 1)}</s>` +
+      (counted && hasPair ? '<span class="pill">counted</span>'
+        : (cls.includes('dropped') ? '<span class="pill">dropped</span>' : ''));
+    g.appendChild(el);
+  });
+  wrap.appendChild(g);
+
+  if (cie.status === 'total-only') {
+    const n = document.createElement('div');
+    n.className = 'qnote';
+    n.innerHTML = '<b>Total only.</b> For this test the question-wise marks were not recorded, so the grid above may be ' +
+                  'from an earlier attempt. The total shown is the one on record.';
+    wrap.appendChild(n);
+  }
+
+  const sum = document.createElement('div');
+  sum.className = 'qsum';
+  const names = (cie.picks || []).map(i => 'Q' + (i + 1)).join(' + ');
+  sum.innerHTML =
+    `<span class="eq">${names ? '<b>' + names + '</b> counted' : ''}</span>` +
+    `<span class="tot">${num(cie.total)}<small>&nbsp;/ ${cie.max || 50}</small></span>`;
+  wrap.appendChild(sum);
+  return wrap;
+}
+
+function render(rec) {
+  $('#av').textContent = initials(rec.name);
+  $('#nm').textContent = rec.name;
+  $('#meta').textContent = `${rec.id}${rec.altId ? ' · ' + rec.altId : ''} · Section ${rec.sec}`;
+
+  // overall dial
+  const o = CONFIG.formula(rec);
+  const frac = Math.min(1, o.value / o.max);
+  $('#ovTitle').textContent = o.label;
+  $('#ovNote').textContent = o.explain;
+  $('#dialPct').textContent = num(o.value);
+  requestAnimationFrame(() => {
+    const C = 2 * Math.PI * 52;
+    $('#dialVal').style.strokeDasharray = `${(frac * C).toFixed(1)} ${C.toFixed(1)}`;
+  });
+
+  // component cards
+  const cards = $('#cards');
+  cards.innerHTML = '';
+  const comp = (DB && DB.components) || { AAT: 10, Assignment: 10 };
+  cards.appendChild(componentCard('AAT', 'Alternative Assessment Tool', rec.aat, comp.AAT || 10, '#39ffb0',
+    rec.aat === null || rec.aat === undefined ? 'pending' : '', ''));
+  cards.appendChild(componentCard('ASSIGNMENT', 'Submitted work', rec.assignment, comp.Assignment || 10, '#00f0ff',
+    rec.assignment === null || rec.assignment === undefined ? 'pending' : '', ''));
+  ['CIE-1', 'CIE-2', 'CIE-3'].forEach((k, i) => {
+    const c = rec.cie[k] || { total: null, status: 'pending', max: 50 };
+    const colour = ['#7b2eff', '#ff2ecc', '#ffc93c'][i];
+    const state = c.total === null || c.total === undefined ? (c.status === 'absent' ? 'absent' : 'pending') : '';
+    cards.appendChild(componentCard(k, 'Internal test', c.total, c.max || 50, colour, state,
+      c.status === 'total-only' ? 'Question-wise not recorded' : ''));
+  });
+
+  // tabs
+  const tabs = $('#tabs'); tabs.innerHTML = '';
+  const panel = $('#qpanel');
+  ['CIE-1', 'CIE-2', 'CIE-3'].forEach((k, i) => {
+    const c = rec.cie[k];
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0);
+    b.innerHTML = k + '<span>' + (c && typeof c.total === 'number' ? num(c.total) + ' / ' + (c.max || 50) : (c && c.status === 'absent' ? 'absent' : 'pending')) + '</span>';
+    b.onclick = () => {
+      [...tabs.children].forEach(x => x.setAttribute('aria-selected', 'false'));
+      b.setAttribute('aria-selected', 'true');
+      panel.innerHTML = ''; panel.appendChild(qPanel(c, k));
+    };
+    tabs.appendChild(b);
+  });
+  panel.innerHTML = ''; panel.appendChild(qPanel(rec.cie['CIE-1'], 'CIE-1'));
+
+  // remarks
+  const rb = $('#remarkBox');
+  rb.innerHTML = rec.remarks
+    ? `<div class="remark"><b>Note on your sheet</b>${rec.remarks}</div>` : '';
+
+  // 3D bars
+  Stage.show([
+    (rec.aat || 0) / (comp.AAT || 10),
+    (rec.assignment || 0) / (comp.Assignment || 10),
+    ((rec.cie['CIE-1'] || {}).total || 0) / 50,
+    ((rec.cie['CIE-2'] || {}).total || 0) / 50,
+    ((rec.cie['CIE-3'] || {}).total || 0) / 50
+  ]);
+
+  $('#result').hidden = false;
+  $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#outBtn').onclick = () => {
+  $('#result').hidden = true;
+  $('#id').value = ''; $('#dob').value = '';
+  Stage.rest();
+  scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('#printBtn').onclick = () => {
+  // Printing is blocked inside the claude.ai preview frame; it works on GitHub Pages.
+  try { print(); } catch (e) {
+    fail('Printing is off in this preview', 'Open the real link and use your browser\u2019s own Print → Save as PDF.');
+  }
+};
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
