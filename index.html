@@ -155,6 +155,8 @@ button.go[disabled]{opacity:.6;cursor:progress}
   .score.word,.row.three .score.word{font-size:15px;line-height:1.25}
 }
 
+.ig{color:#ff8fd8;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.ig:hover{color:#fff}.igline{margin-top:8px}
+
 /* rank dashboard */
 .rankbtn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:52px;padding:0 24px;border-radius:14px;font:700 16px/1 Inter,sans-serif;
   text-decoration:none;color:#ffe08a;background:rgba(255,210,74,.12);border:1.5px solid #ffd24a;box-shadow:0 0 24px rgba(255,210,74,.2)}
@@ -404,8 +406,7 @@ footer b{color:var(--text)}
     <div id="remarkBox"></div>
 
     <div class="qnote" style="margin-top:22px">
-      <b>Think a mark is wrong?</b> Bring your answer booklet to me in person — in the staff room or right after class.
-      Messages about marks are not taken over WhatsApp.
+      <b>Think a mark is wrong?</b> Just ping me or DM me on Instagram <a class="ig" href="https://www.instagram.com/amankmrvishwakarma/" target="_blank" rel="noopener">@amankmrvishwakarma</a> with your USN and which question looks wrong. I have your booklet, I will check it.
     </div>
   </div>
 </section>
@@ -457,20 +458,21 @@ footer b{color:var(--text)}
 
     <h3>It says no record found</h3>
     <p>Check the USN letter by letter, then the date of birth. The portal uses the date of birth as recorded in the
-      college ERP, which is sometimes not the date you celebrate. If both look right, tell me in class and I will check the sheet.</p>
+      college ERP, which is sometimes not the date you celebrate. If both look right, DM me <a class="ig" href="https://www.instagram.com/amankmrvishwakarma/" target="_blank" rel="noopener">@amankmrvishwakarma</a> and I will check the sheet.</p>
 
     <h3>Can my friend see my marks?</h3>
     <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. Your classmates can see your name, rank and marks in the rank dashboard after they log in with their own details. The page never sends what you type anywhere.</p>
 
     <h3>I wrote a retest. Which mark is shown?</h3>
-    <p>The retest mark. If it looks wrong, bring your booklet to me.</p>
+    <p>The retest mark. If it looks wrong, DM me <a class="ig" href="https://www.instagram.com/amankmrvishwakarma/" target="_blank" rel="noopener">@amankmrvishwakarma</a>.</p>
   </div>
 </section>
 </main>
 
 <footer>
   <p><b>Dayananda Sagar College of Engineering</b> · Department of Artificial Intelligence &amp; Machine Learning</p>
-  <p>1BAI303 Data Structures and Applications · Prof. Aman Kumar · <span id="foot">—</span></p>
+  <p>1BAI303 Data Structures and Applications · Prof. Aman Kumar · <span id="foot">—</span>
+    <div class="igline">Questions? DM me on Instagram <a class="ig" href="https://www.instagram.com/amankmrvishwakarma/" target="_blank" rel="noopener">@amankmrvishwakarma</a></div></p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -762,7 +764,7 @@ async function attempt() {
       render(rec);
     }
   } catch (e) {
-    fail('Something went wrong', 'The page could not unlock the sheet in this browser. Try Chrome, or tell me in class.');
+    fail('Something went wrong', 'The page could not unlock the sheet in this browser. Try Chrome, or DM me on Instagram @amankmrvishwakarma.');
   } finally {
     busy = false; btn.disabled = false; btn.textContent = 'Open my marksheet';
   }
