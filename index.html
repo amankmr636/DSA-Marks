@@ -119,6 +119,71 @@ button.go[disabled]{opacity:.6;cursor:progress}
 .overall h2{margin:0 0 6px;font:700 clamp(19px,2.6vw,24px)/1.2 Orbitron,sans-serif}
 .overall p{margin:0;color:var(--muted);font-size:14px}
 
+/* red alerts, ranks, comments */
+.alert{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;padding:16px 18px;border-radius:18px;color:#ffe3e8;
+  background:linear-gradient(135deg,rgba(255,45,85,.26),rgba(255,45,85,.10));border:1.5px solid #ff2d55;box-shadow:0 0 34px rgba(255,45,85,.28)}
+.alert .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ff2d55;color:#fff;font:800 20px/1 Inter,sans-serif}
+.alert b{display:block;font:700 16px/1.3 Orbitron,sans-serif;color:#fff;margin-bottom:8px}
+.alert ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.alert li{padding:5px 12px;border-radius:999px;background:rgba(255,45,85,.28);border:1px solid rgba(255,120,145,.6);font-size:14px;font-weight:600}
+.mk.red,.mk.red:hover{border:1.5px solid #ff2d55;background:linear-gradient(160deg,rgba(255,45,85,.22),rgba(16,22,44,.7));box-shadow:0 0 28px rgba(255,45,85,.22)}
+.mk.red h3{color:#ff8fa3}.mk.red .of{color:#e3b3bd}
+.mk.red .score.word{color:#ff6b85}
+.score.word{font-size:clamp(20px,2.4vw,28px)}
+.res{display:inline-block;margin:10px 0 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+.res.pass{background:rgba(57,255,176,.14);color:#39ffb0;border:1px solid rgba(57,255,176,.5)}
+.res.fail{background:#ff2d55;color:#fff;border:1px solid #ff2d55}
+.stats{flex:2 1 460px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:14px 10px;border-radius:16px;text-align:center;background:rgba(4,6,15,.5);border:1px solid var(--border)}
+.stat span{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.stat b{display:block;font:800 clamp(20px,2.3vw,30px)/1.1 Orbitron,sans-serif}
+.stat small{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.stat.ok b{color:var(--green)}.stat.bad{border:1.5px solid #ff2d55;background:rgba(255,45,85,.2)}.stat.bad b{color:#ff6b85}
+.cards{display:grid;gap:16px}
+.row{display:grid;gap:16px}.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.talk{margin-top:26px;border-radius:22px;background:var(--card);border:1px solid rgba(123,46,255,.5);backdrop-filter:blur(12px);padding:clamp(16px,2.6vw,24px)}
+.talk h2{margin:0 0 14px;font:700 clamp(18px,2.4vw,23px)/1.2 Orbitron,sans-serif;color:#c9a9ff}
+.talk ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.talk li{padding:12px 16px;border-radius:14px;background:rgba(123,46,255,.12);border:1px solid rgba(123,46,255,.35);font-size:16px}
+.say{margin:0 0 16px;padding:12px 16px;border-radius:14px;font-size:15px;background:rgba(123,46,255,.12);border:1px solid rgba(123,46,255,.4);color:#e6dcff}
+.say.bad{background:rgba(255,45,85,.16);border:1.5px solid #ff2d55;color:#ffe3e8}
+@media screen and (max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}
+  .row{gap:10px}.mk{padding:14px 12px;border-radius:16px}.mk h3{font-size:13px}.mk .of{font-size:12px;margin-bottom:10px}
+  .row.three .of{display:none}.row.three .score{font-size:23px;flex-direction:column;gap:4px}.row.three .score small{font-size:12px}
+  .row.three .tier{display:none}.row.three .res{margin-left:0}
+  .score.word,.row.three .score.word{font-size:15px;line-height:1.25}
+}
+
+/* rank dashboard */
+#ranks .lead{margin:0 0 16px}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.bstats div{padding:12px;border-radius:14px;text-align:center;background:rgba(4,6,15,.5);border:1px solid var(--border);font-size:13px;color:var(--muted)}
+.bstats b{display:block;font:800 clamp(20px,2.6vw,28px)/1.2 Orbitron,sans-serif;color:var(--text)}
+.board{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.board li{margin:0;display:grid;grid-template-columns:58px 92px minmax(0,1fr) 104px;gap:14px;align-items:center;padding:11px 16px;border-radius:14px;
+  background:rgba(4,6,15,.5);border:1px solid rgba(0,240,255,.14);color:var(--text);font-size:15px}
+.board .rk{font:800 18px/1 Orbitron,sans-serif;color:var(--cyan)}
+.board .sc{color:var(--muted);font-size:14px}
+.board .bar{margin:0}.board .bar i{background:linear-gradient(90deg,var(--pur),var(--cyan))}
+.board .mv{text-align:right;font:700 17px/1 'JetBrains Mono',monospace}.board .mv small{font-size:12px;color:var(--muted)}
+.board li.g1{border-color:#ffd24a;background:rgba(255,210,74,.13)}.board li.g1 .rk{color:#ffd24a}
+.board li.g2{border-color:#cfd8ea;background:rgba(207,216,234,.10)}.board li.g2 .rk{color:#cfd8ea}
+.board li.g3{border-color:#e39a5f;background:rgba(227,154,95,.12)}.board li.g3 .rk{color:#e39a5f}
+.board li.me{border:2px solid var(--green);background:rgba(57,255,176,.16);box-shadow:0 0 26px rgba(57,255,176,.25)}.board li.me .sc{color:var(--green);font-weight:700}
+.yr{margin-top:26px;border-radius:22px;background:var(--card);border:1px solid var(--border);backdrop-filter:blur(12px);padding:clamp(16px,2.6vw,24px)}
+.yr h2{margin:0 0 12px;font:700 clamp(18px,2.4vw,23px)/1.2 Orbitron,sans-serif;color:var(--cyan)}
+.yr .scroll{overflow-x:auto}.yr table{width:100%;border-collapse:collapse;font-size:15px}
+.yr th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:8px 10px}.yr td{padding:11px 10px;border-top:1px solid rgba(0,240,255,.14)}
+.yr td b{font:800 17px/1 Orbitron,sans-serif}.yr small{color:var(--muted)}
+@media screen and (max-width:640px){
+  .board li{grid-template-columns:40px 62px minmax(0,1fr) 78px;gap:8px;padding:10px 12px}.board .rk{font-size:16px}.board .sc{font-size:12px}
+  .board .mv small{display:none}.board li{grid-template-columns:40px 62px minmax(0,1fr) 58px}
+  nav{padding:10px 12px}nav .links{flex-wrap:nowrap;gap:0;width:100%;justify-content:space-between}nav .links a{padding:7px 6px;font-size:13px}
+  html{scroll-padding-top:96px}
+  .yr th,.yr td{padding:9px 6px;font-size:13px}.yr td b{font-size:15px}
+}
+
 /* question-wise */
 .qw{margin-top:26px;border-radius:22px;background:var(--card);border:1px solid var(--border);backdrop-filter:blur(12px);padding:clamp(16px,2.6vw,24px)}
 .qw h2{margin:0 0 4px;font:700 clamp(18px,2.4vw,23px)/1.2 Orbitron,sans-serif;color:var(--cyan)}
@@ -184,12 +249,12 @@ footer b{color:var(--text)}
   .kicker{font-size:16px}
   .sub{font-size:19px;max-width:34em}
   .finder{max-width:none;width:100%;transform:none}
-  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .talk ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk{padding:20px 18px}
   .score{font-size:clamp(30px,3vw,44px)}
   .qgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
   .info{padding:32px 36px}
-  #result,#how,#faq{padding-top:28px;padding-bottom:28px}
+  #result,#ranks,#how,#faq{padding-top:28px;padding-bottom:28px}
   #faq .info{columns:2;column-gap:56px}
   #faq .info h2{column-span:all}
   #faq .info h3{break-after:avoid;margin-top:0}
@@ -200,11 +265,13 @@ footer b{color:var(--text)}
 /* Save as PDF: drop the 3D scene and the chrome, keep the marksheet on white */
 @media print{
   :root{--text:#111826;--muted:#5b6486;--card:#fff;--border:#c8d0e4}
-  #stage,.veil,nav,footer,.hero,#how,#faq,.who .sp,details.todo{display:none!important}
+  #stage,.veil,nav,footer,.hero,#ranks,#how,#faq,.who .sp,details.todo{display:none!important}
   body{background:#fff;color:#111826}
   .band{padding:0}
-  .mk,.overall,.qw,.info{background:#fff;border:1px solid #c8d0e4;box-shadow:none;backdrop-filter:none;break-inside:avoid}
+  .mk,.mk.red,.overall,.qw,.yr,.talk,.talk li,.say,.stat,.stat.bad,.alert,.info{background:#fff;color:#111826;border:1px solid #c8d0e4;box-shadow:none;backdrop-filter:none;break-inside:avoid}
   .mk:hover,.q:hover{transform:none}
+  .mk.red,.stat.bad,.alert,.say.bad{border:2px solid #c8102e}
+  .alert b,.alert li,.talk h2,.yr h2{color:#111826}.alert li{background:#fff}.stat.bad b,.mk.red .score.word{color:#c8102e}.stat.ok b{color:#0a7a52}
   h1,.who h2,.mk h3,.qw h2{color:#111826!important;background:none;-webkit-text-fill-color:#111826;filter:none}
   .avatar{background:#111826;color:#fff}
   .q{background:#fff;border-color:#c8d0e4}
@@ -224,6 +291,7 @@ footer b{color:var(--text)}
   <a class="brand" href="#top">DSA <b>MARKS</b> · 1BAI303</a>
   <div class="links">
     <a href="#top">Check marks</a>
+    <a href="#ranks">Ranks</a>
     <a href="#how">How it adds up</a>
     <a href="#faq">FAQ</a>
   </div>
@@ -235,7 +303,7 @@ footer b{color:var(--text)}
     <div class="intro">
     <p class="kicker">Data Structures and Applications · III Semester · 2026 Scheme</p>
     <h1>Your DSA marks,<br>all in one place</h1>
-    <p class="sub">AAT, Assignment and the question-wise split of CIE‑1, CIE‑2 and CIE‑3. Only you can open your own sheet.</p>
+    <p class="sub">Marks, ranks, attendance and comments, with the question-wise split of CIE‑1, CIE‑2 and CIE‑3. Only you can open your own sheet.</p>
     </div>
 
     <div class="finder">
@@ -287,6 +355,8 @@ footer b{color:var(--text)}
       </div>
     </div>
 
+    <div id="alertBox"></div>
+
     <div class="overall">
       <div class="dial">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -302,9 +372,20 @@ footer b{color:var(--text)}
         <h2 id="ovTitle">CIE total</h2>
         <p id="ovNote">—</p>
       </div>
+      <div class="stats" id="stats"></div>
     </div>
 
-    <div class="grid" id="cards"></div>
+    <div class="cards" id="cards"></div>
+
+    <div class="yr">
+      <h2>Your ranks</h2>
+      <div class="scroll"><table><thead><tr><th>Ranking</th><th>Your marks</th><th>Class rank</th><th>Section rank</th></tr></thead><tbody id="yrBody"></tbody></table></div>
+    </div>
+
+    <div class="talk">
+      <h2>Comments for you</h2>
+      <ul id="talk"></ul>
+    </div>
 
     <div class="qw">
       <h2>Question-wise split</h2>
@@ -319,6 +400,18 @@ footer b{color:var(--text)}
       <b>Think a mark is wrong?</b> Bring your answer booklet to me in person — in the staff room or right after class.
       Messages about marks are not taken over WhatsApp.
     </div>
+  </div>
+</section>
+
+<section class="band" id="ranks">
+  <div class="wrap info">
+    <h2>Rank dashboard</h2>
+    <p class="lead" id="bLead">Marks and ranks only, no names. Open your marksheet and your own row lights up here.</p>
+    <div class="tabs" id="bTabs" role="group" aria-label="Choose a ranking"></div>
+    <div class="seg" id="bSec" role="group" aria-label="Class or section"></div>
+    <div class="bstats" id="bStats"></div>
+    <ol class="board" id="board"></ol>
+    <button class="ghost" type="button" id="bMore">Show all</button>
   </div>
 </section>
 
@@ -338,6 +431,13 @@ footer b{color:var(--text)}
     <p style="margin-top:10px">A blank question means it was not attempted. If you answered both questions in a pair,
       only the better one is counted — the other is shown struck through.</p>
 
+    <h3>Average out of 30</h3>
+    <p>The three CIEs add up to 150. That total is converted to 30, so 123 out of 150 becomes 24.6 out of 30.</p>
+
+    <h3>Rank, pass and fail</h3>
+    <p>There are five rankings: each CIE out of 50, all three CIEs out of 150, and CIEs + AAT + Assignment out of 170. The class rank at the top of your sheet uses the CIE total out of 150. Students with the same marks share the same rank, and work that was not submitted counts as 0. The pass mark is 20 out of 50
+      in each CIE, and 60 out of 150 overall.</p>
+
   </div>
 </section>
 
@@ -353,7 +453,7 @@ footer b{color:var(--text)}
       college ERP, which is sometimes not the date you celebrate. If both look right, tell me in class and I will check the sheet.</p>
 
     <h3>Can my friend see my marks?</h3>
-    <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. The page never sends what you type anywhere.</p>
+    <p>Anyone who knows both your number and your date of birth can open your sheet, so keep them to yourself. The rank dashboard shows marks without names. The page never sends what you type anywhere.</p>
 
     <h3>I wrote a retest. Which mark is shown?</h3>
     <p>The retest mark. If it looks wrong, bring your booklet to me.</p>
@@ -550,6 +650,7 @@ async function load() {
     const stamp = d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     $('#upd').innerHTML = 'Updated <b>' + stamp + '</b>';
     $('#foot').textContent = 'Marks as on ' + stamp;
+    drawBoard();
   } catch (e) {
     fail('Marks are not loaded yet', 'The marks file could not be read. Try again in a little while.');
   }
@@ -564,6 +665,30 @@ function fail(title, body) {
 }
 function clearFail() { $('#err').hidden = true; }
 
+/* ---------- rank dashboard ---------- */
+const RANKS = [['CIE-1', 'CIE-1', 50], ['CIE-2', 'CIE-2', 50], ['CIE-3', 'CIE-3', 50], ['CIE', 'All CIEs', 150], ['ALL', 'CIEs + AAT + Assignment', 170]];
+let bKey = 'CIE', bSec = '', bAll = false, ME = null;
+function drawBoard() {
+  if (!DB || !DB.board) { $('#ranks').hidden = true; return; }
+  const [, , max] = RANKS.find(r => r[0] === bKey);
+  $('#bTabs').innerHTML = RANKS.map(r => `<button type="button" data-k="${r[0]}" aria-selected="${r[0] === bKey}" aria-pressed="${r[0] === bKey}">${r[1]}<span>out of ${r[2]}</span></button>`).join('');
+  $('#bSec').innerHTML = [['', 'Whole class'], ['A', 'Section A'], ['B', 'Section B']].map(s => `<button type="button" data-s="${s[0]}" aria-pressed="${s[0] === bSec}">${s[1]}</button>`).join('');
+  const L = DB.board[bKey].filter(r => !bSec || r[1] === bSec);
+  let last = null, rk = 0;
+  const rows = L.map((r, i) => { if (r[0] !== last) { rk = i + 1; last = r[0]; } return { rk, v: r[0], s: r[1] }; });
+  const avg = L.reduce((a, r) => a + r[0], 0) / L.length;
+  $('#bStats').innerHTML = `<div><b>${num(L[0][0])}</b>Highest</div><div><b>${avg.toFixed(1)}</b>Average</div><div><b>${L.length}</b>Students ranked</div>`;
+  const mine = ME && ME.ranks && ME.ranks[bKey];
+  const mi = mine ? rows.findIndex(r => r.v === mine.v && r.s === ME.sec) : -1;
+  const show = rows.map((r, i) => i).filter(i => bAll || i < 10 || i === mi);
+  $('#board').innerHTML = show.map(i => { const r = rows[i], me = i === mi;
+    return `<li class="${r.rk <= 3 ? 'g' + r.rk : ''}${me ? ' me' : ''}"><span class="rk">${r.rk}</span><span class="sc">${me ? 'You' : 'Section ' + r.s}</span>` +
+      `<span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="mv">${num(r.v)}<small> /${max}</small></span></li>`; }).join('');
+  $('#bMore').textContent = bAll ? 'Show top 10' : 'Show all ' + rows.length;
+}
+$('#bTabs').onclick = e => { const b = e.target.closest('button'); if (b) { bKey = b.dataset.k; drawBoard(); } };
+$('#bSec').onclick = e => { const b = e.target.closest('button'); if (b) { bSec = b.dataset.s; drawBoard(); } };
+$('#bMore').onclick = () => { bAll = !bAll; drawBoard(); };
 /* identity mode */
 function setMode(m) {
   MODE = m;
@@ -637,16 +762,16 @@ function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
 
-function componentCard(title, of, val, max, colour, state, note) {
+function componentCard(title, of, val, max, colour, state, note, result) {
   const card = document.createElement('div');
-  card.className = 'mk' + (state ? ' ' + state : '');
+  card.className = 'mk' + (state ? ' ' + state : '') + (state || result === 'fail' ? ' red' : '');
   const frac = (typeof val === 'number' && max) ? Math.min(1, val / max) : 0;
-  const body = state === 'pending' ? 'Not put up yet'
+  const body = state === 'pending' ? 'Not submitted'
             : state === 'absent'  ? 'Absent'
             : `${num(val)}<small>/ ${max}</small>`;
   card.innerHTML =
     `<h3>${title}</h3><p class="of">${of}</p>` +
-    `<div class="score">${body}</div>` +
+    `<div class="score${state ? ' word' : ''}">${body}</div>` +
     (state ? '' : `<div class="bar"><i style="background:linear-gradient(90deg,${colour},#fff3)"></i></div>`) +
     (note ? `<p class="note">${note}</p>` : '');
   if (!state) {
@@ -656,26 +781,48 @@ function componentCard(title, of, val, max, colour, state, note) {
     pill.style.cssText = `background:${t.colour}22;color:${t.colour};border:1px solid ${t.colour}66`;
     pill.textContent = t.name;
     card.appendChild(pill);
+    if (result) {
+      const p = document.createElement('span');
+      p.className = 'res ' + result; p.textContent = result.toUpperCase();
+      card.appendChild(p);
+    }
     requestAnimationFrame(() => { card.querySelector('.bar i').style.width = (frac * 100) + '%'; });
   }
   return card;
 }
 
+function attCard(title, of, a, colour) {
+  const card = document.createElement('div');
+  if (!a) { card.className = 'mk'; card.innerHTML = `<h3>${title}</h3><p class="of">${of}</p><p class="note">No record</p>`; return card; }
+  const low = a.pct < 75;
+  card.className = 'mk' + (low ? ' red' : '');
+  const c = a.pct >= 85 ? '#39ffb0' : low ? '#ff2d55' : '#ffc93c';
+  card.innerHTML = `<h3>${title}</h3><p class="of">${of}</p><div class="score">${num(a.pct)}<small>%</small></div>` +
+    `<div class="bar"><i style="background:linear-gradient(90deg,${low ? c : colour},#fff3)"></i></div>` +
+    `<p class="note">Attended ${a.attended} of ${a.held}</p>`;
+  requestAnimationFrame(() => { card.querySelector('.bar i').style.width = a.pct + '%'; });
+  return card;
+}
 function qPanel(cie, key) {
   const wrap = document.createElement('div');
+  if (cie && cie.comment && cie.status !== 'absent') {
+    const s = document.createElement('p');
+    s.className = 'say' + (cie.result === 'fail' ? ' bad' : ''); s.textContent = cie.comment;
+    wrap.appendChild(s);
+  }
   if (!cie || cie.status === 'pending') {
     wrap.innerHTML = `<p class="lead">${key} marks have not been put up yet.</p>`;
     return wrap;
   }
   if (cie.status === 'absent') {
-    wrap.innerHTML = `<p class="lead">You were marked absent for ${key}.</p>`;
+    wrap.innerHTML = `<p class="say bad">You were marked absent for ${key}.</p>`;
     return wrap;
   }
   const g = document.createElement('div');
   g.className = 'qgrid';
   const pairs = { 2: 3, 3: 2, 4: 5, 5: 4, 6: 7, 7: 6 };
   (cie.q || []).forEach((v, i) => {
-    const counted = (cie.picks || []).includes(i);
+    const counted = v !== null && v !== undefined && (cie.picks || []).includes(i);
     const hasPair = i in pairs;
     const pairVal = hasPair ? cie.q[pairs[i]] : null;
     let cls = 'q';
@@ -703,7 +850,7 @@ function qPanel(cie, key) {
 
   const sum = document.createElement('div');
   sum.className = 'qsum';
-  const names = (cie.picks || []).map(i => 'Q' + (i + 1)).join(' + ');
+  const names = (cie.picks || []).filter(i => cie.q[i] !== null && cie.q[i] !== undefined).map(i => 'Q' + (i + 1)).join(' + ');
   sum.innerHTML =
     `<span class="eq">${names ? '<b>' + names + '</b> counted' : ''}</span>` +
     `<span class="tot">${num(cie.total)}<small>&nbsp;/ ${cie.max || 50}</small></span>`;
@@ -727,22 +874,42 @@ function render(rec) {
     $('#dialVal').style.strokeDasharray = `${(frac * C).toFixed(1)} ${C.toFixed(1)}`;
   });
 
-  // component cards
+  // red alerts
+  const al = rec.alerts || [];
+  $('#alertBox').innerHTML = al.length
+    ? '<div class="alert" role="alert"><span class="ic">!</span><div><b>Red alert</b><ul>' + al.map(t => `<li>${t}</li>`).join('') + '</ul></div></div>' : '';
+  // average, ranks, result
+  const rk = rec.rank, rs = { pass: 'PASS', fail: 'FAIL', absent: 'ABSENT' }[rec.result];
+  $('#stats').innerHTML =
+    `<div class="stat"><span>Average</span><b>${num(rec.avg30)}</b><small>out of 30</small></div>` +
+    `<div class="stat"><span>Class rank</span><b>${rk ? rk.class : '–'}</b><small>${rk ? 'of ' + rk.classOf : 'not ranked'}</small></div>` +
+    `<div class="stat"><span>Section ${rec.sec} rank</span><b>${rk ? rk.sec : '–'}</b><small>${rk ? 'of ' + rk.secOf : 'not ranked'}</small></div>` +
+    `<div class="stat ${rec.result === 'pass' ? 'ok' : 'bad'}"><span>Result</span><b>${rs}</b><small>pass mark 60 of 150</small></div>`;
+  // component cards: AAT + Assignment, then the CIEs, then attendance
   const cards = $('#cards');
   cards.innerHTML = '';
+  const row = n => { const d = document.createElement('div'); d.className = 'row ' + n; cards.appendChild(d); return d; };
   const comp = (DB && DB.components) || { AAT: 10, Assignment: 10 };
-  cards.appendChild(componentCard('AAT', 'Alternative Assessment Tool', rec.aat, comp.AAT || 10, '#39ffb0',
-    rec.aat === null || rec.aat === undefined ? 'pending' : '', ''));
-  cards.appendChild(componentCard('ASSIGNMENT', 'Submitted work', rec.assignment, comp.Assignment || 10, '#00f0ff',
-    rec.assignment === null || rec.assignment === undefined ? 'pending' : '', ''));
+  const blank = v => (v === null || v === undefined ? 'pending' : '');
+  const r1 = row('two');
+  r1.appendChild(componentCard('AAT', 'Alternative Assessment Tool', rec.aat, comp.AAT || 10, '#39ffb0', blank(rec.aat), ''));
+  r1.appendChild(componentCard('ASSIGNMENT', 'Submitted work', rec.assignment, comp.Assignment || 10, '#00f0ff', blank(rec.assignment), ''));
+  const r2 = row('three');
   ['CIE-1', 'CIE-2', 'CIE-3'].forEach((k, i) => {
     const c = rec.cie[k] || { total: null, status: 'pending', max: 50 };
     const colour = ['#7b2eff', '#ff2ecc', '#ffc93c'][i];
     const state = c.total === null || c.total === undefined ? (c.status === 'absent' ? 'absent' : 'pending') : '';
-    cards.appendChild(componentCard(k, 'Internal test', c.total, c.max || 50, colour, state,
-      c.status === 'total-only' ? 'Question-wise not recorded' : ''));
+    r2.appendChild(componentCard(k, 'Internal test', c.total, c.max || 50, colour, state, '', state ? '' : c.result));
   });
-
+  const at = rec.att || {}, r3 = row('two');
+  r3.appendChild(attCard('CLASS ATTENDANCE', 'Theory classes', at.class, '#00f0ff'));
+  r3.appendChild(attCard('LAB ATTENDANCE', 'Lab sessions', at.lab, '#7b2eff'));
+  ME = rec; drawBoard();
+  $('#yrBody').innerHTML = RANKS.map(([k, n, max]) => { const r = (rec.ranks || {})[k];
+    return `<tr><td>${n}</td>` + (r ? `<td>${num(r.v)} <small>/ ${max}</small></td><td><b>${r.c}</b> <small>of ${r.cn}</small></td><td><b>${r.s}</b> <small>of ${r.sn}</small></td>`
+      : '<td colspan="3">Absent, not ranked</td>') + '</tr>'; }).join('');
+  // comments
+  $('#talk').innerHTML = (rec.comments || []).map(t => `<li>${t}</li>`).join('');
   // tabs
   const tabs = $('#tabs'); tabs.innerHTML = '';
   const panel = $('#qpanel');
@@ -781,6 +948,7 @@ function render(rec) {
 
 $('#outBtn').onclick = () => {
   $('#result').hidden = true;
+  ME = null; drawBoard();
   $('#id').value = ''; $('#dob').value = '';
   Stage.rest();
   scrollTo({ top: 0, behavior: 'smooth' });
