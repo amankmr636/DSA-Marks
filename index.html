@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSA Marks Portal · 1BAI303</title>
 <meta name="claude:search" content="A dark neon marks portal for a college Data Structures course, where a student types a USN or application number plus date of birth and sees their own marksheet. Shows AAT, Assignment and CIE-1/2/3 scores as glowing cards, a dial for the CIE total, and the question-wise split with the counted and dropped questions marked. A three.js grid of bars rises behind the page to match the scores. Also called a student marks checker or result portal.">
-<meta name="description" content="Data Structures and Applications (1BAI303) — check your AAT, Assignment and CIE-1/2/3 question-wise marks.">
+<meta name="description" content="Data Structures and Applications (1BAI303) — check your AAT, Assignment, CIE-1/2/3 question-wise and lab marks.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -434,6 +434,10 @@ footer b{color:var(--text)}
       <li><b>CIE-1, CIE-2, CIE-3</b> — each out of 50, question-wise as shown above.</li>
     </ul>
 
+    <h3>DSA Lab (1BAIL303)</h3>
+    <p>The lab internal test is out of 50 (write-up 8, execution 35, viva 7) and is converted to 20. Lab CIE is out of 30.
+      The two add up to 50, which is converted to a final mark out of 20. Lab marks are separate: they are not part of the theory total, the ranks or pass and fail.</p>
+
     <h3>Inside one CIE (out of 50)</h3>
     <div class="formula">Total = Q1 + Q2 + max(Q3, Q4) + max(Q5, Q6) + max(Q7, Q8)</div>
     <p style="margin-top:10px">A blank question means it was not attempted. If you answered both questions in a pair,
@@ -785,10 +789,11 @@ function initials(name) {
 
 function componentCard(title, of, val, max, colour, state, note, result) {
   const card = document.createElement('div');
-  card.className = 'mk' + (state ? ' ' + state : '') + (state || result === 'fail' ? ' red' : '');
+  card.className = 'mk' + (state ? ' ' + state : '') + ((state && state !== 'wait') || result === 'fail' ? ' red' : '');
   const frac = (typeof val === 'number' && max) ? Math.min(1, val / max) : 0;
   const body = state === 'pending' ? 'Not submitted'
             : state === 'absent'  ? 'Absent'
+            : state === 'wait'    ? 'Not entered yet'
             : `${num(val)}<small>/ ${max}</small>`;
   card.innerHTML =
     `<h3>${title}</h3><p class="of">${of}</p>` +
@@ -922,6 +927,16 @@ function render(rec) {
     const state = c.total === null || c.total === undefined ? (c.status === 'absent' ? 'absent' : 'pending') : '';
     r2.appendChild(componentCard(k, 'Internal test', c.total, c.max || 50, colour, state, '', state ? '' : c.result));
   });
+  const lb = rec.lab;
+  if (lb) {
+    const rl = row('three'), na = v => (lb.absent ? 'absent' : typeof v === 'number' ? '' : 'wait');
+    rl.appendChild(componentCard('LAB IA', 'DSA Lab internal test', lb.ia20, 20, '#00f0ff', na(lb.ia20),
+      lb.absent ? '' : `Write-up ${lb.w}/8, execution ${lb.e}/35, viva ${lb.v}/7. Total ${lb.ia}/50, converted to 20.`));
+    rl.appendChild(componentCard('LAB CIE', 'Regular lab work', lb.cie, 30, '#ff2ecc', typeof lb.cie === 'number' ? '' : 'wait',
+      typeof lb.cie === 'number' ? '' : 'Ping me if this should be here.'));
+    rl.appendChild(componentCard('LAB FINAL', 'IA + lab CIE', lb.t20, 20, '#39ffb0', typeof lb.t20 === 'number' ? '' : 'wait',
+      typeof lb.t20 === 'number' ? `${lb.ia20} + ${lb.cie} = ${lb.t50}/50, converted to 20.` : 'Needs both lab marks.'));
+  }
   const at = rec.att || {}, r3 = row('two');
   r3.appendChild(attCard('CLASS ATTENDANCE', 'Theory classes', at.class, '#00f0ff'));
   r3.appendChild(attCard('LAB ATTENDANCE', 'Lab sessions', at.lab, '#7b2eff'));
